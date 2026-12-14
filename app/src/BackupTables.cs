@@ -10,7 +10,8 @@ namespace backup;
 
 public class BackupTables(ILogger<BackupTables> log)
 {
-	private static readonly TableServiceClient destinationTableServiceClient = new(Environment.GetEnvironmentVariable("BACKUP_DESTINATION_CONNECTION_STRING"));
+	private static readonly TableServiceClient sourceTableServiceClient = TableServiceClientFactory.Create("SOURCE", Environment.GetEnvironmentVariable);
+	private static readonly TableServiceClient destinationTableServiceClient = TableServiceClientFactory.Create("DESTINATION", Environment.GetEnvironmentVariable);
 
 	private static readonly string[] tablesToBackup = ExtractTableNames(Environment.GetEnvironmentVariable("BACKUP_SOURCE_TABLES"));
 
@@ -112,8 +113,8 @@ public class BackupTables(ILogger<BackupTables> log)
 	private static async Task<int> BackupEntities(string tableName, string backupTableName)
 	{
 		var entityCount = 0;
-		var sourceTableClient = new TableClient(Environment.GetEnvironmentVariable("BACKUP_SOURCE_CONNECTION_STRING"), tableName);
-		var destinationTableClient = new TableClient(Environment.GetEnvironmentVariable("BACKUP_DESTINATION_CONNECTION_STRING"), backupTableName);
+		var sourceTableClient = sourceTableServiceClient.GetTableClient(tableName);
+		var destinationTableClient = destinationTableServiceClient.GetTableClient(backupTableName);
 
 		await foreach (var sourceEntity in sourceTableClient.QueryAsync<TableEntity>(_ => true))
 		{

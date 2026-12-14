@@ -71,22 +71,28 @@ This will start the Azurite emulator with the necessary configuration for local 
 
 ### Configuration in local.settings.json
 
-Copy the `local.settings.json.sample` file to `local.settings.json` in the `src/` directory and update the configuration as needed:
+Copy the `local.settings.json.sample` file to `local.settings.json` in the `app/src/` directory and update the configuration as needed:
 
 | <a name="configuration" id="configuration"></a> Setting | Value |
 |---|---|
-| BACKUP_SOURCE_CONNECTION_STRING | connection string to the backup source account |
-| BACKUP_DESTINATION_CONNECTION_STRING | connection string to the backup destination account |
+| BACKUP_SOURCE_CONNECTION_STRING | connection string to the backup source account, unless its table endpoint is set |
+| BACKUP_SOURCE_TABLE_ENDPOINT | optional HTTPS table service endpoint for identity-based source access, e.g. `https://source.table.core.windows.net` |
+| BACKUP_DESTINATION_CONNECTION_STRING | connection string to the backup destination account, unless its table endpoint is set |
+| BACKUP_DESTINATION_TABLE_ENDPOINT | optional HTTPS table service endpoint for identity-based destination access, e.g. `https://destination.table.core.windows.net` |
 | BACKUP_SOURCE_TABLES | comma separated list of tables to backup from source account |
 | BACKUP_DAILY_SCHEDULE | [Cron expression](https://github.com/atifaziz/NCrontab) to define the periodicity of the backup |
 | BACKUP_WEEKLY_SCHEDULE | [Cron expression](https://github.com/atifaziz/NCrontab) to define the periodicity of the weekly backup |
 | BACKUP_MONTHLY_SCHEDULE | [Cron expression](https://github.com/atifaziz/NCrontab) to define the periodicity of the monthly backup |
 
-The project will backup the data of `BACKUP_SOURCE_TABLES`, from the Azure Storage account described by `BACKUP_SOURCE_CONNECTION_STRING` to the Azure Storage account described by `BACKUP_DESTINATION_CONNECTION_STRING`.
+The project backs up `BACKUP_SOURCE_TABLES` from the source account to the destination account. Configure each account independently: when its table endpoint is nonempty, it takes precedence over its connection string and uses `DefaultAzureCredential`; otherwise, its connection string is required. Either, both, or neither account can use identity-based access. Invalid endpoints fail rather than falling back to the connection string.
+
+For managed identity, enable an identity on the Function App and assign it appropriate Azure Table Storage data-plane roles: **Storage Table Data Reader** on the source and **Storage Table Data Contributor** on the destination, scoped to the relevant accounts. The destination must allow listing, creating, and deleting tables and writing entities. Role assignments may take time to propagate. For a user-assigned managed identity, configure `AZURE_CLIENT_ID` with its client ID. `DefaultAzureCredential` also supports developer credentials such as Azure CLI sign-in when running locally. See [Azure Identity credential chains](https://learn.microsoft.com/en-us/dotnet/azure/sdk/authentication/credential-chains) for the credential order.
+
+Existing connection-string configurations, including Azurite, continue to work without endpoint settings. These backup settings do not change the separate `AzureWebJobsStorage` setting used by the Functions host.
 
 ### Building and Running the Azure Function
 
-Navigate to the `src/` directory and run the following commands to build and start the Azure Function:
+Navigate to the `app/src/` directory and run the following commands to build and start the Azure Function:
 
 ```sh
 dotnet build
@@ -94,6 +100,8 @@ func start
 ```
 
 This will build the project and start the Azure Functions runtime.
+
+The solution is `app/backup.sln`, and package versions are managed centrally in `app/Directory.Packages.props`. Open `app/` as the VS Code workspace to use the included tasks and debugging configuration. Run the tests from the repository root with `dotnet test app/backup.sln`.
 
 ### Invoking the Test Endpoint
 Once the Azure Function is running, you can invoke the test endpoint using a tool like `curl` or Insomnia. Assuming the function is running in Debug on the default port (7071), you can use the following command:
