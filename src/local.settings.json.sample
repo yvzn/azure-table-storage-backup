@@ -3,7 +3,9 @@
 	"Values": {
 		"AzureWebJobsStorage": "UseDevelopmentStorage=true",
 		"BACKUP_SOURCE_CONNECTION_STRING": "",
+		"BACKUP_SOURCE_TABLE_ENDPOINT": "",
 		"BACKUP_DESTINATION_CONNECTION_STRING": "",
+		"BACKUP_DESTINATION_TABLE_ENDPOINT": "",
 		"BACKUP_SOURCE_TABLES": "users, orders, products",
 		"BACKUP_DAILY_SCHEDULE": "0 0 1 * * *",
 		"AzureFunctionsJobHost__logging__logLevel__Function": "Information",
