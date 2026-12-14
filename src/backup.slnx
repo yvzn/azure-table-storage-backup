@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="backup.csproj" />
-  <Project Path="../tests/backup.Tests.csproj" />
-</Solution>

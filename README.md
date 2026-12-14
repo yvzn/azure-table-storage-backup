@@ -71,7 +71,7 @@ This will start the Azurite emulator with the necessary configuration for local 
 
 ### Configuration in local.settings.json
 
-Copy the `local.settings.json.sample` file to `local.settings.json` in the `src/` directory and update the configuration as needed:
+Copy the `local.settings.json.sample` file to `local.settings.json` in the `app/src/` directory and update the configuration as needed:
 
 | <a name="configuration" id="configuration"></a> Setting | Value |
 |---|---|
@@ -92,7 +92,7 @@ Existing connection-string configurations, including Azurite, continue to work w
 
 ### Building and Running the Azure Function
 
-Navigate to the `src/` directory and run the following commands to build and start the Azure Function:
+Navigate to the `app/src/` directory and run the following commands to build and start the Azure Function:
 
 ```sh
 dotnet build
@@ -100,6 +100,8 @@ func start
 ```
 
 This will build the project and start the Azure Functions runtime.
+
+The solution is `app/backup.sln`, and package versions are managed centrally in `app/Directory.Packages.props`. Run the tests from the repository root with `dotnet test app/backup.sln`.
 
 ### Invoking the Test Endpoint
 Once the Azure Function is running, you can invoke the test endpoint using a tool like `curl` or Insomnia. Assuming the function is running in Debug on the default port (7071), you can use the following command:
