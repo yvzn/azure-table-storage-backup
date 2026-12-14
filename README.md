@@ -101,7 +101,7 @@ func start
 
 This will build the project and start the Azure Functions runtime.
 
-The solution is `app/backup.sln`, and package versions are managed centrally in `app/Directory.Packages.props`. Run the tests from the repository root with `dotnet test app/backup.sln`.
+The solution is `app/backup.sln`, and package versions are managed centrally in `app/Directory.Packages.props`. Open `app/` as the VS Code workspace to use the included tasks and debugging configuration. Run the tests from the repository root with `dotnet test app/backup.sln`.
 
 ### Invoking the Test Endpoint
 Once the Azure Function is running, you can invoke the test endpoint using a tool like `curl` or Insomnia. Assuming the function is running in Debug on the default port (7071), you can use the following command:
